@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Admin\GalleryCategoryController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\AmenityController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('kamar', [PublicRoomController::class, 'index'])->name('rooms.index');
@@ -97,6 +98,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('galeri/kategori', [GalleryCategoryController::class, 'store'])->name('gallery-categories.store');
         Route::put('galeri/kategori/{category}', [GalleryCategoryController::class, 'update'])->name('gallery-categories.update');
         Route::delete('galeri/kategori/{category}', [GalleryCategoryController::class, 'destroy'])->name('gallery-categories.destroy');
+
+        // fasilitas
+        Route::get('fasilitas-kamar', [AmenityController::class, 'index'])->name('amenities.index');
+        Route::post('fasilitas-kamar', [AmenityController::class, 'store'])->name('amenities.store');
+        Route::put('fasilitas-kamar/{amenity}', [AmenityController::class, 'update'])->name('amenities.update');
+        Route::delete('fasilitas-kamar/{amenity}', [AmenityController::class, 'destroy'])->name('amenities.destroy');
     });
 });
 

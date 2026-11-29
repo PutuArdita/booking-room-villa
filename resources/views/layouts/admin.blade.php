@@ -18,6 +18,7 @@
                 <a href="{{ route('admin.blocked-dates.index') }}" class="hover:underline">Blokir</a>
                 <a href="{{ route('admin.reservations.index') }}" class="hover:underline">Reservasi</a>
                 <a href="{{ route('admin.room-types.index') }}" class="hover:underline">Tipe Kamar</a>
+                <a href="{{ route('admin.amenities.index') }}" class="hover:underline">Fasilitas Kamar</a>
                 <a href="{{ route('admin.rooms.index') }}" class="hover:underline">Kamar</a>
                 {{-- <span>{{ auth()->user()->name }} ({{ auth()->user()->role }})</span> --}}
                 @if (auth()->user()->role === 'owner')

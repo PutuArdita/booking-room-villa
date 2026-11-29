@@ -31,6 +31,8 @@ class RoomTypeRequest extends FormRequest
             'description_en' => ['nullable', 'string'],
             'capacity' => ['required', 'integer', 'min:1', 'max:50'],
             'base_price' => ['required', 'integer', 'min:0'],
+            'amenities' => ['nullable', 'array'],
+            'amenities.*' => ['integer', 'exists:amenities,id'],
         ];
     }
 }
