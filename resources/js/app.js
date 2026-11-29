@@ -52,6 +52,21 @@ document.addEventListener('DOMContentLoaded', () => {
             slides[current].classList.replace('opacity-0', 'opacity-100');
         }, 6000);
     }
+        // Galeri foto di halaman detail kamar: klik thumbnail untuk mengganti foto utama
+    document.querySelectorAll('[data-room-gallery]').forEach((gallery) => {
+        const main = gallery.querySelector('[data-gallery-main]');
+        const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
+
+        thumbs.forEach((thumb) => {
+            thumb.addEventListener('click', () => {
+                main.src = thumb.dataset.src;
+                thumbs.forEach((t) => {
+                    t.classList.toggle('ring-brand-600', t === thumb);
+                    t.classList.toggle('ring-transparent', t !== thumb);
+                });
+            });
+        });
+    });
         initGallery();
 });
 

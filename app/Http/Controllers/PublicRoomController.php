@@ -20,8 +20,15 @@ class PublicRoomController extends Controller
     {
         abort_unless($roomType->rooms()->where('is_active', true)->exists(), 404);
 
-        $roomType->load('images');
+        $roomType->load('images', 'amenities');
 
-        return view('rooms.show', compact('roomType'));
+        $others = RoomType::bookable()
+            ->where('id', '!=', $roomType->id)
+            ->with('images')
+            ->orderBy('base_price')
+            ->take(3)
+            ->get();
+
+        return view('rooms.show', compact('roomType', 'others'));
     }
 }

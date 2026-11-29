@@ -31,6 +31,13 @@ class RoomType extends Model
         return $query->whereHas('rooms', fn($q) => $q->where('is_active', true));
     }
 
+    public function amenities()
+    {
+        return $this->belongsToMany(Amenity::class)
+            ->orderBy('amenities.sort_order')
+            ->orderBy('amenities.name');
+    }
+
     protected function localizedDescription(): Attribute
     {
         return Attribute::get(function () {
@@ -39,4 +46,5 @@ class RoomType extends Model
                 : $this->description;
         });
     }
+
 }

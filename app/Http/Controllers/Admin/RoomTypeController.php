@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoomTypeRequest;
 use App\Models\RoomType;
+use App\Models\Amenity;
+use Illuminate\Support\Arr;
 
 class RoomTypeController extends Controller
 {
@@ -17,12 +19,17 @@ class RoomTypeController extends Controller
 
     public function create()
     {
-        return view('admin.room-types.create');
+        $amenities = Amenity::orderBy('sort_order')->orderBy('name')->get();
+
+        return view('admin.room-types.create', compact('amenities'));
     }
 
     public function store(RoomTypeRequest $request)
     {
-        RoomType::create($request->validated());
+        $data = $request->validated();
+        $amenityIds = Arr::pull($data, 'amenities', []);
+
+        RoomType::create($data)->amenities()->sync($amenityIds);
 
         return redirect()->route('admin.room-types.index')
             ->with('success', 'Tipe kamar ditambahkan.');
@@ -30,12 +37,19 @@ class RoomTypeController extends Controller
 
     public function edit(RoomType $roomType)
     {
-        return view('admin.room-types.edit', compact('roomType'));
+        $roomType->load('amenities');
+        $amenities = Amenity::orderBy('sort_order')->orderBy('name')->get();
+
+        return view('admin.room-types.edit', compact('roomType', 'amenities'));
     }
 
     public function update(RoomTypeRequest $request, RoomType $roomType)
     {
-        $roomType->update($request->validated());
+        $data = $request->validated();
+        $amenityIds = Arr::pull($data, 'amenities', []);
+
+        $roomType->update($data);
+        $roomType->amenities()->sync($amenityIds);
 
         return redirect()->route('admin.room-types.index')
             ->with('success', 'Tipe kamar diperbarui.');
