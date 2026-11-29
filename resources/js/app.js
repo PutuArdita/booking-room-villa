@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             toggle.setAttribute('aria-expanded', String(open));
             header.classList.toggle('menu-open', open);
         });
-        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+        menu.querySelectorAll('a:not([data-dropdown-toggle])').forEach((a) => a.addEventListener('click', closeMenu));
     }
 
     // Animasi saat scroll
@@ -54,3 +54,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
         initGallery();
 });
+
+    // Dropdown "Kamar": hover (mouse) / ketuk (layar sentuh dan menu mobile)
+    const canHover = window.matchMedia('(hover: hover)').matches;
+
+    document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
+        const toggle = dropdown.querySelector('[data-dropdown-toggle]');
+        const panel = dropdown.querySelector('[data-dropdown-panel]');
+        const tapMode = !canHover || Boolean(dropdown.closest('#mobile-menu'));
+        let timer;
+
+        const setOpen = (open) => {
+            panel.classList.toggle('hidden', !open);
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+
+        if (tapMode) {
+            // Ketuk label membuka daftar. Yang membuka halaman adalah entri "Semua kamar".
+            toggle.addEventListener('click', (e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                setOpen(panel.classList.contains('hidden'));
+            });
+        } else {
+            // Mouse: hover membuka daftar, klik label tetap membuka halaman semua kamar
+            dropdown.addEventListener('mouseenter', () => {
+                clearTimeout(timer);
+                setOpen(true);
+            });
+            dropdown.addEventListener('mouseleave', () => {
+                timer = setTimeout(() => setOpen(false), 150);
+            });
+            dropdown.addEventListener('focusin', () => setOpen(true));
+            dropdown.addEventListener('focusout', (e) => {
+                if (!dropdown.contains(e.relatedTarget)) setOpen(false);
+            });
+        }
+
+        dropdown.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                toggle.focus();
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) setOpen(false);
+        });
+    });

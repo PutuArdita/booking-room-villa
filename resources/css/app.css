@@ -75,3 +75,10 @@ html {
     html { scroll-behavior: auto; }
     .js [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+[data-dropdown-toggle] svg {
+    transition: transform 0.2s ease;
+}
+[data-dropdown-toggle][aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
