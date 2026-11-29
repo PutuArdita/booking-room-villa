@@ -37,7 +37,7 @@
 
         <nav id="mobile-menu" class="hidden border-t border-gray-200 px-4 py-4 text-sm md:hidden">
             <div class="flex flex-col gap-4">
-                @include('layouts._nav-links')
+                @include('layouts._nav-links', ['mobile' => true])
                 <x-button :href="route('availability.index')" class="w-full">{{ __('Cek Ketersediaan') }}</x-button>
             </div>
         </nav>
@@ -65,14 +65,13 @@
                 <p class="mt-2 text-sm">{{ config('villa.tagline.' . app()->getLocale()) }}</p>
                 {{-- <div class="mt-4 flex gap-4 text-sm">
                     @foreach (array_filter(config('villa.social', [])) as $name => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener"
-                            class="capitalize hover:text-white">{{ $name }}</a>
+                    <a href="{{ $url }}" target="_blank" rel="noopener" class="capitalize hover:text-white">{{ $name
+                        }}</a>
                     @endforeach
                 </div> --}}
                 <div class="mt-5 flex gap-3">
                     @foreach (array_filter(config('villa.social', [])) as $name => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer"
-                            aria-label="{{ ucfirst($name) }}"
+                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($name) }}"
                             class="flex h-10 w-10 items-center justify-center rounded-full border border-brand-100/40 text-brand-100 transition hover:border-white hover:bg-white hover:text-brand-900">
                             <x-social-icon :name="$name" class="h-5 w-5" />
                         </a>
