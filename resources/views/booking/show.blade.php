@@ -7,6 +7,13 @@
 
 <div class="mx-auto max-w-3xl px-4 py-8">
     <h1 class="text-2xl font-bold">{{ __('Status Booking') }}</h1>
+    @if ($errors->any())
+        <ul class="mt-4 list-disc rounded-lg bg-red-50 p-3 pl-6 text-sm text-red-800">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    @endif
 
     <div class="mt-4 rounded border p-4">
         <p class="text-sm text-gray-500">{{ __('Kode booking') }}</p>
@@ -63,6 +70,14 @@
             class="mt-6 inline-block rounded bg-brand-600 px-5 py-2 text-white hover:bg-brand-700">
             {{ __('Bayar Sekarang') }}
         </a>
+    @endif
+
+    @if ($booking->isPayable() && $booking->payments->whereIn('status', ['pending', 'verified'])->isEmpty())
+        <form method="POST" action="{{ route('booking.cancel', $booking->code) }}" class="mt-4"
+            onsubmit="return confirm(@js(__('Batalkan booking ini? Kamar akan dilepas dan tindakan ini tidak dapat diurungkan.')))">
+            @csrf
+            <button class="text-sm text-red-600 hover:underline">{{ __('Batalkan booking') }}</button>
+        </form>
     @endif
 </div>
 @endsection

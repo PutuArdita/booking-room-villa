@@ -127,5 +127,18 @@
     "Bulan sebelumnya": "Previous month",
     "Bulan berikutnya": "Next month",
     "Pilih kamar": "Choose a room",
-    "Ubah tanggal": "Change dates"
+    "Ubah tanggal": "Change dates",
+    "Cek Booking": "Check Booking",
+    "Cek Status Booking": "Check Booking Status",
+    "Masukkan kode booking dan email yang Anda gunakan saat memesan.": "Enter the booking code and the email you used when booking.",
+    "Kode booking atau email tidak cocok.": "The booking code and email do not match.",
+    "Masukkan email untuk melihat booking Anda.": "Please verify your email to view your booking.",
+    "Lihat Booking": "View Booking",
+    "Kode ada di email konfirmasi booking Anda.": "The code is in your booking confirmation email.",
+    "Batalkan booking": "Cancel booking",
+    "Batalkan booking ini? Kamar akan dilepas dan tindakan ini tidak dapat diurungkan.": "Cancel this booking? The room will be released and this cannot be undone.",
+    "Booking dibatalkan.": "Booking cancelled.",
+    "Booking ini tidak dapat dibatalkan. Hubungi kami jika perlu bantuan.": "This booking cannot be cancelled. Please contact us if you need help.",
+    "Pembayaran langsung lunas. Booking dibatalkan otomatis jika belum dibayar dalam :hours jam. Setelah dibayar, booking tidak dapat dibatalkan.": "Full payment is required. Unpaid bookings are cancelled automatically after :hours hours. Once paid, bookings cannot be cancelled.",
+    "Pembayaran langsung lunas. Setelah dibayar, booking tidak dapat dibatalkan.": "Full payment is required. Once paid, bookings cannot be cancelled."
 }
