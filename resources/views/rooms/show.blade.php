@@ -91,7 +91,8 @@
                         {{ __('Pesan Sekarang') }}
                     </x-button>
                     <p class="mt-3 text-xs text-gray-500">
-                        {{ __('Pembayaran langsung lunas. Booking tidak dapat dibatalkan.') }}</p>
+                        {{ __('Pembayaran langsung lunas. Booking tidak dapat dibatalkan.') }}
+                    </p>
                 </div>
             </aside>
         </div>
@@ -120,4 +121,5 @@
         </div>
         <x-button :href="$bookUrl" data-booking-open>{{ __('Pesan Sekarang') }}</x-button>
     </div>
+    @include('rooms._booking-modal')
 @endsection

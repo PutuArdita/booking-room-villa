@@ -111,5 +111,21 @@
     "Fasilitas kamar": "Room facilities",
     "Kamar lainnya": "Other rooms",
     "Lihat foto": "View photo",
-    "Pembayaran langsung lunas. Booking tidak dapat dibatalkan.": "Full payment is required. Bookings cannot be cancelled."
+    "Pembayaran langsung lunas. Booking tidak dapat dibatalkan.": "Full payment is required. Bookings cannot be cancelled.",
+    "Pilih tanggal": "Select dates",
+    "Pilih tanggal check-in.": "Select your check-in date.",
+    "Pilih tanggal check-out.": "Select your check-out date.",
+    "Tanggal tersebut tidak tersedia untuk menginap.": "That date is not available for a stay.",
+    "Tersedia": "Available",
+    "Tidak tersedia": "Unavailable",
+    ":n malam": ":n night(s)",
+    "Memuat kalender...": "Loading calendar...",
+    "Gagal memuat kalender.": "Failed to load the calendar.",
+    "Coba lagi": "Try again",
+    "Kamar terakhir": "Last room",
+    "Dipilih": "Selected",
+    "Bulan sebelumnya": "Previous month",
+    "Bulan berikutnya": "Next month",
+    "Pilih kamar": "Choose a room",
+    "Ubah tanggal": "Change dates"
 }

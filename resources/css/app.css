@@ -55,6 +55,34 @@ html {
     .chip.is-active {
         @apply border-brand-600 bg-brand-600 text-white hover:text-white;
     }
+
+    .cal-day {
+        @apply relative flex h-12 flex-col items-center justify-center rounded-lg border border-transparent text-sm transition sm:h-11;
+    }
+    .cal-day[disabled] {
+        @apply cursor-not-allowed bg-gray-100 text-gray-300;
+    }
+    .cal-day.is-free {
+        @apply bg-white text-gray-900 ring-1 ring-gray-200 hover:ring-brand-600;
+    }
+    .cal-day.is-checkout {
+        @apply bg-white text-gray-900 ring-1 ring-brand-500/50 hover:ring-brand-600;
+    }
+    .cal-day.is-range {
+        @apply bg-brand-100 text-brand-900;
+    }
+    .cal-day.is-selected {
+        @apply bg-brand-600 text-white;
+    }
+    .cal-price {
+        @apply text-[10px] leading-tight text-brand-700 sm:text-xs;
+    }
+    .cal-day.is-selected .cal-price {
+        @apply text-brand-100;
+    }
+    .cal-dot {
+        @apply absolute left-1 top-1 h-1.5 w-1.5 rounded-full bg-red-500;
+    }
 }
 
 /* Animasi scroll. Hanya aktif jika JS jalan (kelas "js"), jadi konten tidak hilang tanpa JS. */
