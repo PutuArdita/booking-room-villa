@@ -66,7 +66,7 @@
             </div>
 
             <p class="rounded bg-yellow-50 p-3 text-sm text-yellow-800">
-                {{ __('Pembayaran langsung lunas. Booking dibatalkan otomatis jika belum dibayar dalam :hours jam. Booking tidak dapat dibatalkan setelah dibuat.', ['hours' => config('villa.payment_hours')]) }}
+                {{ __('Pembayaran langsung lunas. Booking dibatalkan otomatis jika belum dibayar dalam :hours jam. Setelah dibayar, booking tidak dapat dibatalkan.', ['hours' => config('villa.payment_hours')]) }}
             </p>
 
             <button class="rounded bg-brand-600 px-5 py-2 text-white hover:bg-brand-700">

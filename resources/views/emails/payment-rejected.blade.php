@@ -8,7 +8,7 @@
 
 {{ __('Silakan unggah ulang bukti transfer sebelum :deadline WITA.', ['deadline' => $booking->expires_at->format('d/m/Y H:i')]) }}
 
-<x-mail::button :url="route('booking.pay', $booking->code)">
+<x-mail::button :url="\Illuminate\Support\Facades\URL::signedRoute('booking.pay', ['code' => $booking->code])">
 {{ __('Bayar Sekarang') }}
 </x-mail::button>
 

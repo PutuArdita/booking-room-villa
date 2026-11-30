@@ -90,6 +90,8 @@
                     <li><a href="{{ route('contact.index') }}" class="hover:text-white">{{ __('Kontak') }}</a></li>
                     <li><a href="{{ route('availability.index') }}"
                             class="hover:text-white">{{ __('Cek Ketersediaan') }}</a></li>
+                    <li><a href="{{ route('booking.lookup') }}" class="hover:text-white">{{ __('Cek Booking') }}</a>
+                    </li>
                 </ul>
             </div>
 

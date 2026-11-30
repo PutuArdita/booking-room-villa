@@ -10,6 +10,8 @@ use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\RoomType;
+use App\Http\Middleware\EnsureBookingAccess;
+use App\Services\BookingStatusService;
 
 class BookingController extends Controller
 {
@@ -60,6 +62,7 @@ class BookingController extends Controller
         $room = Room::findOrFail($request->validated('room_id'));
 
         $booking = $bookings->create($room, $request->validated());
+        EnsureBookingAccess::grant($booking->code);
 
         return redirect()
             ->route('booking.show', $booking->code)
@@ -72,5 +75,14 @@ class BookingController extends Controller
         $booking = Booking::with('rooms.roomType', 'payments')->where('code', $code)->firstOrFail();
 
         return view('booking.show', compact('booking'));
+    }
+
+    public function cancel(string $code, BookingStatusService $statuses)
+    {
+        $booking = Booking::where('code', $code)->firstOrFail();
+
+        $statuses->cancelByGuest($booking);
+
+        return redirect()->route('booking.show', $code)->with('success', __('Booking dibatalkan.'));
     }
 }

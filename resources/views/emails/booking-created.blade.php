@@ -14,7 +14,7 @@
 
 **{{ __('Transfer ke rekening') }}:** {{ config('villa.bank.name') }} {{ config('villa.bank.account_number') }} ({{ config('villa.bank.account_holder') }})
 
-<x-mail::button :url="route('booking.pay', $booking->code)">
+<x-mail::button :url="\Illuminate\Support\Facades\URL::signedRoute('booking.pay', ['code' => $booking->code])">
 {{ __('Bayar Sekarang') }}
 </x-mail::button>
 

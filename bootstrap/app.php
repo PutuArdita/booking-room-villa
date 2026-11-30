@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
+            'booking.access' => \App\Http\Middleware\EnsureBookingAccess::class,
         ]);
         $middleware->redirectGuestsTo(fn() => route('admin.login'));
         $middleware->redirectUsersTo(fn() => route('admin.dashboard'));

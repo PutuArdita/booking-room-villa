@@ -22,6 +22,8 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\Admin\GalleryCategoryController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\AmenityController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\BookingLookupController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('kamar', [PublicRoomController::class, 'index'])->name('rooms.index');
@@ -118,13 +120,17 @@ Route::get('ketersediaan', [AvailabilityController::class, 'index'])->name('avai
 Route::get('booking/buat', [BookingController::class, 'create'])->name('booking.create');
 Route::post('booking', [BookingController::class, 'store'])
     ->middleware('throttle:10,1')->name('booking.store');
-Route::get('booking/{code}', [BookingController::class, 'show'])->name('booking.show');
+Route::get('cek-booking', [BookingLookupController::class, 'form'])->name('booking.lookup');
+Route::post('cek-booking', [BookingLookupController::class, 'check'])
+    ->middleware('throttle:6,1')->name('booking.lookup.check');
 
-use App\Http\Controllers\PaymentController;
-
-Route::get('booking/{code}/bayar', [PaymentController::class, 'show'])->name('booking.pay');
-Route::post('booking/{code}/bayar', [PaymentController::class, 'store'])
-    ->middleware('throttle:10,1')->name('booking.pay.store');
+Route::middleware('booking.access')->group(function () {
+    Route::get('booking/{code}', [BookingController::class, 'show'])->name('booking.show');
+    Route::post('booking/{code}/batal', [BookingController::class, 'cancel'])->name('booking.cancel');
+    Route::get('booking/{code}/bayar', [PaymentController::class, 'show'])->name('booking.pay');
+    Route::post('booking/{code}/bayar', [PaymentController::class, 'store'])
+        ->middleware('throttle:10,1')->name('booking.pay.store');
+});
 
 
 // expiring booking

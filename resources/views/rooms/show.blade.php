@@ -91,7 +91,7 @@
                         {{ __('Pesan Sekarang') }}
                     </x-button>
                     <p class="mt-3 text-xs text-gray-500">
-                        {{ __('Pembayaran langsung lunas. Booking tidak dapat dibatalkan.') }}
+                        {{ __('Pembayaran langsung lunas. Setelah dibayar, booking tidak dapat dibatalkan.') }}
                     </p>
                 </div>
             </aside>

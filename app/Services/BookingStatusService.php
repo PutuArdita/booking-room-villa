@@ -90,6 +90,27 @@ class BookingStatusService
         $this->mailer->send($booking, new PaymentRejected($booking, $note));
     }
 
+    public function cancelByGuest(Booking $booking): void
+    {
+        DB::transaction(function () use ($booking) {
+            $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            $hasActivePayment = $locked->payments()
+                ->whereIn('status', [Payment::PENDING, Payment::VERIFIED])
+                ->exists();
+
+            if ($locked->status !== Booking::PENDING || $hasActivePayment) {
+                throw ValidationException::withMessages([
+                    'booking' => __('Booking ini tidak dapat dibatalkan. Hubungi kami jika perlu bantuan.'),
+                ]);
+            }
+
+            $locked->update(['status' => Booking::CANCELLED]);
+
+            $this->log($locked, Booking::PENDING, Booking::CANCELLED, null, 'Dibatalkan oleh tamu (belum dibayar)');
+        });
+    }
+
     private function lockForPayment(Payment $payment): array
     {
         $booking = Booking::whereKey($payment->booking_id)->lockForUpdate()->firstOrFail();
@@ -111,12 +132,12 @@ class BookingStatusService
         $this->log($booking, $from, $to, $user, $note);
     }
 
-    private function log(Booking $booking, ?string $from, string $to, User $user, ?string $note): void
+    private function log(Booking $booking, ?string $from, string $to, ?User $user, ?string $note): void
     {
         $booking->statusLogs()->create([
             'from_status' => $from,
             'to_status' => $to,
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
             'note' => $note,
         ]);
     }

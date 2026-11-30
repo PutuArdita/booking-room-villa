@@ -10,7 +10,7 @@
 - **Check-out:** {{ $booking->check_out->format('d/m/Y') }}
 - **Total:** Rp {{ number_format($booking->total_price, 0, ',', '.') }}
 
-<x-mail::button :url="route('booking.show', $booking->code)">
+<x-mail::button :url="\Illuminate\Support\Facades\URL::signedRoute('booking.show', ['code' => $booking->code])">
 {{ __('Lihat Status Booking') }}
 </x-mail::button>
 
