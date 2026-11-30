@@ -1,4 +1,5 @@
 import { initGallery } from './gallery';
+import { initBookingModal } from './booking-modal';
 
 document.addEventListener('DOMContentLoaded', () => {
     const header = document.getElementById('site-header');
@@ -68,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
         initGallery();
+        initBookingModal();
 });
 
     // Dropdown "Kamar": hover (mouse) / ketuk (layar sentuh dan menu mobile)

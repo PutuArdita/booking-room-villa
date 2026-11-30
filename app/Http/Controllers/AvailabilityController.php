@@ -25,6 +25,9 @@ class AvailabilityController extends Controller
 
             $nights = (int) $checkIn->diffInDays($checkOut);
             $results = $availability->availableTypes($checkIn, $checkOut, (int) $data['guests']);
+            if ($request->filled('tipe')) {
+                $results = $results->where('slug', $request->input('tipe'))->values();
+            }
         }
 
         return view('availability.index', compact('results', 'nights'));

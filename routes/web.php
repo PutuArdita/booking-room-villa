@@ -26,6 +26,9 @@ use App\Http\Controllers\Admin\AmenityController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('kamar', [PublicRoomController::class, 'index'])->name('rooms.index');
 Route::get('kamar/{roomType:slug}', [PublicRoomController::class, 'show'])->name('rooms.show');
+Route::get('kamar/{roomType:slug}/kalender', [PublicRoomController::class, 'calendar'])
+    ->middleware('throttle:60,1')
+    ->name('rooms.calendar');
 Route::get('bahasa/{locale}', [LocaleController::class, 'switch'])->name('locale');
 
 Route::get('fasilitas', [PageController::class, 'facilities'])->name('facilities.index');

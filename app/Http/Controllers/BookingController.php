@@ -9,13 +9,15 @@ use App\Services\AvailabilityService;
 use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Models\RoomType;
 
 class BookingController extends Controller
 {
     public function create(Request $request, AvailabilityService $availability)
     {
         $data = $request->validate([
-            'room_id' => ['required', 'integer', 'exists:rooms,id'],
+            'tipe' => ['required_without:room_id', 'nullable', 'string', 'exists:room_types,slug'],
+            'room_id' => ['required_without:tipe', 'nullable', 'integer', 'exists:rooms,id'],
             'check_in' => ['required', 'date', 'after_or_equal:today'],
             'check_out' => ['required', 'date', 'after:check_in'],
             'guests' => ['required', 'integer', 'min:1', 'max:50'],
@@ -24,20 +26,33 @@ class BookingController extends Controller
         $checkIn = Carbon::parse($data['check_in'])->startOfDay();
         $checkOut = Carbon::parse($data['check_out'])->startOfDay();
 
-        $room = $availability->availableRooms($checkIn, $checkOut)
-            ->with('roomType')
-            ->find($data['room_id']);
+        // Tipe dari slug (pop-up), atau dari kamar (tautan di halaman ketersediaan)
+        $type = filled($data['tipe'] ?? null)
+            ? RoomType::where('slug', $data['tipe'])->firstOrFail()
+            : Room::with('roomType')->findOrFail($data['room_id'])->roomType;
 
-        if (!$room || $room->roomType->capacity < (int) $data['guests']) {
+        $rooms = $availability->availableRooms($checkIn, $checkOut)
+            ->where('room_type_id', $type->id)
+            ->get()
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        if ($rooms->isEmpty() || $type->capacity < (int) $data['guests']) {
             return redirect()
-                ->route('availability.index', $request->only('check_in', 'check_out', 'guests'))
+                ->route('rooms.show', $type->slug)
                 ->with('error', __('Kamar tidak tersedia untuk pilihan tersebut.'));
         }
 
-        $nights = (int) $checkIn->diffInDays($checkOut);
-        $total = $room->roomType->base_price * $nights;
+        // Kamar yang diklik di halaman ketersediaan terpilih lebih dulu, jika masih kosong
+        $selectedId = (int) ($data['room_id'] ?? 0);
+        if (!$rooms->contains('id', $selectedId)) {
+            $selectedId = $rooms->first()->id;
+        }
 
-        return view('booking.create', compact('room', 'data', 'nights', 'total'));
+        $nights = (int) $checkIn->diffInDays($checkOut);
+        $total = $type->base_price * $nights;
+
+        return view('booking.create', compact('type', 'rooms', 'selectedId', 'data', 'nights', 'total'));
     }
 
     public function store(StoreBookingRequest $request, BookingService $bookings)

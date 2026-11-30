@@ -7,6 +7,9 @@ use App\Models\RoomType;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use App\Models\BlockedDate;
+use App\Models\Booking;
+use Carbon\CarbonPeriod;
 
 class AvailabilityService
 {
@@ -49,5 +52,57 @@ class AvailabilityService
                 'availableRooms',
                 $rooms[$type->id]->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()
             ));
+    }
+
+    /**
+     * Sisa kamar per malam untuk satu tipe kamar pada rentang tanggal.
+     * Aturannya sama dengan availableRooms(): booking aktif (termasuk bukti yang menunggu
+     * verifikasi) dan blokir tanggal mengunci kamar.
+     */
+    public function nightlyForType(RoomType $type, CarbonInterface $start, CarbonInterface $end): array
+    {
+        $roomIds = $type->rooms()->where('is_active', true)->pluck('id');
+        $total = $roomIds->count();
+        $busy = []; // [Y-m-d => [room_id => true]]
+
+        $bookings = Booking::blocking()
+            ->whereHas('rooms', fn($q) => $q->whereIn('rooms.id', $roomIds))
+            ->with(['rooms' => fn($q) => $q->whereIn('rooms.id', $roomIds)])
+            ->where('bookings.check_in', '<=', $end->toDateString())
+            ->where('bookings.check_out', '>', $start->toDateString())
+            ->get();
+
+        foreach ($bookings as $booking) {
+            $from = $booking->check_in->copy()->max($start);
+            $to = $booking->check_out->copy()->subDay()->min($end);
+
+            foreach (CarbonPeriod::create($from, $to) as $day) {
+                foreach ($booking->rooms as $room) {
+                    $busy[$day->toDateString()][$room->id] = true;
+                }
+            }
+        }
+
+        $blocks = BlockedDate::whereIn('room_id', $roomIds)
+            ->where('start_date', '<=', $end->toDateString())
+            ->where('end_date', '>=', $start->toDateString())
+            ->get();
+
+        foreach ($blocks as $block) {
+            $from = $block->start_date->copy()->max($start);
+            $to = $block->end_date->copy()->min($end);
+
+            foreach (CarbonPeriod::create($from, $to) as $day) {
+                $busy[$day->toDateString()][$block->room_id] = true;
+            }
+        }
+
+        $days = [];
+        foreach (CarbonPeriod::create($start, $end) as $day) {
+            $date = $day->toDateString();
+            $days[$date] = $day->lt(today()) ? 0 : $total - count($busy[$date] ?? []);
+        }
+
+        return ['total' => $total, 'days' => $days];
     }
 }
