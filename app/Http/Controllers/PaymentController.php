@@ -7,6 +7,7 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Services\AdminNotifier;
 
 class PaymentController extends Controller
 {
@@ -17,7 +18,7 @@ class PaymentController extends Controller
         return view('booking.pay', compact('booking'));
     }
 
-    public function store(Request $request, string $code)
+    public function store(Request $request, string $code, AdminNotifier $notifier)
     {
         $request->validate([
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:3072'],
@@ -50,12 +51,16 @@ class PaymentController extends Controller
                 'proof_path' => $path,
                 'status' => Payment::PENDING,
             ]);
+
             $locked->statusLogs()->create([
                 'from_status' => $locked->status,
                 'to_status' => $locked->status,
                 'note' => 'Bukti pembayaran diunggah',
             ]);
         });
+
+        // Setelah transaksi berhasil, beri tahu admin
+        $notifier->paymentProofUploaded($booking);
 
         return redirect()
             ->route('booking.show', $code)
