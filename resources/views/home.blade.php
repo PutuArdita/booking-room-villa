@@ -42,8 +42,7 @@
                 </div>
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('Jumlah tamu') }}</label>
-                    <input type="number" name="guests" min="1" max="50" value="2" required
-                        class="input">
+                    <input type="number" name="guests" min="1" max="50" value="2" required class="input">
                 </div>
                 <div class="flex items-end">
                     <x-button class="w-full">
@@ -71,8 +70,8 @@
 
                 <ul class="mt-8 grid gap-4 sm:grid-cols-3">
                     @foreach ($about['highlights'] as $highlight)
-                        <li class="flex items-start gap-3">
-                            <span class="rounded-lg bg-brand-100 p-2 text-brand-700">
+                        <li class="flex items-center gap-3">
+                            <span class=" p-3 text-brand-700 border border-brand-600 rounded-full">
                                 <x-dynamic-component :component="'heroicon-o-' . $highlight['icon']" class="h-5 w-5" />
                             </span>
                             <span class="text-sm font-medium text-gray-700">{{ $highlight[$locale] }}</span>
@@ -81,10 +80,11 @@
                 </ul>
             </div>
 
+            {{-- foto --}}
             <div data-reveal="right">
                 @if (file_exists(public_path('images/about.jpg')))
                     <img src="{{ asset('images/about.jpg') }}" alt="{{ config('villa.name') }}" loading="lazy"
-                        class="aspect-[4/5] w-full rounded-3xl object-cover shadow-xl">
+                        class="aspect-[4/5] w-full object-cover shadow-xl">
                 @else
                     <div class="aspect-[4/5] w-full rounded-3xl bg-brand-100"></div>
                 @endif
@@ -107,10 +107,9 @@
                         <div data-reveal="{{ $loop->even ? 'right' : 'left' }}" @class(['lg:order-2' => $loop->even])>
                             @if ($type->images->first())
                                 <img src="{{ $type->images->first()->url }}" alt="{{ $type->name }}" loading="lazy"
-                                    class="aspect-[4/3] w-full rounded-3xl object-cover shadow-lg">
+                                    class="aspect-[4/3] w-full object-cover shadow-lg">
                             @else
-                                <div
-                                    class="flex aspect-[4/3] w-full items-center justify-center rounded-3xl bg-sand-100 text-sm text-gray-400">
+                                <div class="flex aspect-[4/3] w-full items-center justify-center bg-sand-100 text-sm text-gray-400">
                                     {{ __('Belum ada foto') }}
                                 </div>
                             @endif
@@ -119,13 +118,14 @@
                         <div data-reveal="{{ $loop->even ? 'left' : 'right' }}" @class(['lg:order-1' => $loop->even])>
                             <h3 class="font-display text-2xl font-semibold text-gray-900 sm:text-3xl">{{ $type->name }}
                             </h3>
-                            <p class="mt-2 flex items-center gap-1 text-sm text-gray-600">
+                            <p class="mt-2 flex items-center gap-3 text-sm text-gray-600">
                                 <x-heroicon-o-users class="h-4 w-4" /> {{ $type->capacity }} {{ __('tamu') }}
                             </p>
 
                             @if ($type->localized_description)
                                 <p class="mt-4 leading-relaxed text-gray-600">
-                                    {{ str($type->localized_description)->limit(240) }}</p>
+                                    {{ str($type->localized_description)->limit(240) }}
+                                </p>
                             @endif
 
                             <p class="mt-4 text-sm text-gray-500">{{ __('Mulai dari') }}</p>
@@ -134,9 +134,10 @@
                                 <span class="text-sm font-normal text-gray-500">/ {{ __('malam') }}</span>
                             </p>
 
-                            <div class="mt-6 flex flex-wrap gap-3">
-                                <x-button :href="route('rooms.show', $type->slug)" variant="secondary">{{ __('Lihat detail') }}</x-button>
-                                <x-button :href="route('availability.index')">{{ __('Pesan') }}</x-button>
+                            <div class="mt-6 flex flex-wrap gap-6">
+                                <x-button :href="route('rooms.show', $type->slug)"
+                                    variant="secondary">{{ __('Lihat detail') }}</x-button>
+                                <x-button :href="route('availability.index')" variant="cta">{{ __('Pesan') }}</x-button>
                             </div>
                         </div>
                     </article>
@@ -187,46 +188,49 @@
 
                 <ul class="mt-8 space-y-4 text-gray-700">
                     @if (config('villa.address'))
-                        <li class="flex items-start gap-3">
-                            <x-heroicon-o-map-pin class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /> {{ config('villa.address') }}
-                        </li>
+                    <li class="flex items-start gap-3">
+                        <x-heroicon-o-map-pin class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /> {{ config('villa.address')
+                        }}
+                    </li>
                     @endif
                     @if (config('villa.phone'))
-                        <li class="flex items-center gap-3">
-                            <x-heroicon-o-phone class="h-5 w-5 shrink-0 text-brand-600" /> {{ config('villa.phone') }}
-                        </li>
+                    <li class="flex items-center gap-3">
+                        <x-heroicon-o-phone class="h-5 w-5 shrink-0 text-brand-600" /> {{ config('villa.phone') }}
+                    </li>
                     @endif
                     @if (config('villa.email'))
-                        <li class="flex items-center gap-3">
-                            <x-heroicon-o-envelope class="h-5 w-5 shrink-0 text-brand-600" /> {{ config('villa.email') }}
-                        </li>
+                    <li class="flex items-center gap-3">
+                        <x-heroicon-o-envelope class="h-5 w-5 shrink-0 text-brand-600" /> {{ config('villa.email') }}
+                    </li>
                     @endif
                 </ul>
 
                 <div class="mt-8 flex flex-wrap gap-3">
                     @if (config('villa.whatsapp'))
-                        <x-button :href="'https://wa.me/' . config('villa.whatsapp') . '?text=' . rawurlencode(__('Halo, saya ingin bertanya tentang reservasi.'))"
-                                  target="_blank" rel="noopener">
-                            <x-heroicon-o-chat-bubble-left-right class="h-5 w-5" /> {{ __('Chat WhatsApp') }}
-                        </x-button>
+                    <x-button
+                        :href="'https://wa.me/' . config('villa.whatsapp') . '?text=' . rawurlencode(__('Halo, saya ingin bertanya tentang reservasi.'))"
+                        target="_blank" rel="noopener">
+                        <x-heroicon-o-chat-bubble-left-right class="h-5 w-5" /> {{ __('Chat WhatsApp') }}
+                    </x-button>
                     @endif
                     @if (config('villa.maps_url'))
-                        <x-button :href="config('villa.maps_url')" variant="secondary" target="_blank" rel="noopener">
-                            <x-heroicon-o-map class="h-5 w-5" /> {{ __('Buka di Google Maps') }}
-                        </x-button>
+                    <x-button :href="config('villa.maps_url')" variant="secondary" target="_blank" rel="noopener">
+                        <x-heroicon-o-map class="h-5 w-5" /> {{ __('Buka di Google Maps') }}
+                    </x-button>
                     @endif
                 </div>
             </div>
 
             <div data-reveal="right">
                 @if (config('villa.maps_embed_url'))
-                    <iframe src="{{ config('villa.maps_embed_url') }}" title="{{ config('villa.name') }}"
-                            class="h-80 w-full rounded-3xl border-0 shadow-lg lg:h-full lg:min-h-96"
-                            loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <iframe src="{{ config('villa.maps_embed_url') }}" title="{{ config('villa.name') }}"
+                    class="h-80 w-full rounded-3xl border-0 shadow-lg lg:h-full lg:min-h-96" loading="lazy" allowfullscreen
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
                 @else
-                    <div class="flex h-80 w-full items-center justify-center rounded-3xl bg-brand-100 text-sm text-brand-700 lg:h-full">
-                        {{ __('Peta belum diatur.') }}
-                    </div>
+                <div
+                    class="flex h-80 w-full items-center justify-center rounded-3xl bg-brand-100 text-sm text-brand-700 lg:h-full">
+                    {{ __('Peta belum diatur.') }}
+                </div>
                 @endif
             </div>
         </div>
