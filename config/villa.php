@@ -42,6 +42,7 @@ return [
         ],
     ],
 
+    'notify_emails' => env('VILLA_NOTIFY_EMAILS', ''), // pisahkan dengan koma; kosong = semua admin dan owner aktif
     'whatsapp' => env('VILLA_WHATSAPP', ''),            // contoh: 6281234567890 (tanpa + dan tanpa 0 di depan)
     'maps_url' => env('VILLA_MAPS_URL', ''),            // tautan "Buka di Google Maps"
     'maps_embed_url' => env('VILLA_MAPS_EMBED_URL', ''), // nilai src dari kode sematan peta
