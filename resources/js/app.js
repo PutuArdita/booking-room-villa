@@ -28,16 +28,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Animasi saat scroll
+    // const items = document.querySelectorAll('[data-reveal]');
+    // if ('IntersectionObserver' in window) {
+    //     const observer = new IntersectionObserver((entries) => {
+    //         entries.forEach((entry) => {
+    //             if (entry.isIntersecting) {
+    //                 entry.target.classList.add('is-visible');
+    //                 observer.unobserve(entry.target);
+    //             }
+    //         });
+    //     }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    //     items.forEach((el) => observer.observe(el));
+    // } else {
+    //     items.forEach((el) => el.classList.add('is-visible'));
+    // }
+        // Animasi saat scroll: berulang setiap elemen masuk ke layar
     const items = document.querySelectorAll('[data-reveal]');
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
+                const el = entry.target;
+                const once = el.hasAttribute('data-reveal-once');
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+                    el.classList.add('is-visible');
+                    if (once) observer.unobserve(el);
+                } else if (!once && entry.intersectionRatio === 0) {
+                    el.classList.remove('is-visible'); // siap beranimasi lagi saat terlihat berikutnya
                 }
             });
-        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: [0, 0.15], rootMargin: '0px 0px -40px 0px' });
+
         items.forEach((el) => observer.observe(el));
     } else {
         items.forEach((el) => el.classList.add('is-visible'));
@@ -68,6 +89,29 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
+        // Form tanggal: check-out otomatis menyesuaikan check-in
+    {
+        const pad = (n) => String(n).padStart(2, '0');
+        const nextDay = (s) => {
+            const [y, m, d] = s.split('-').map(Number);
+            const n = new Date(y, m - 1, d + 1);
+            return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
+        };
+
+        document.querySelectorAll('form').forEach((form) => {
+            const checkIn = form.querySelector('input[name="check_in"]');
+            const checkOut = form.querySelector('input[name="check_out"]');
+            if (!checkIn || !checkOut) return;
+
+            checkIn.addEventListener('change', () => {
+                if (!checkIn.value) return;
+                const min = nextDay(checkIn.value);
+                checkOut.min = min;
+                if (!checkOut.value || checkOut.value < min) checkOut.value = min;
+            });
+        });
+    }
         initGallery();
         initBookingModal();
 
