@@ -8,20 +8,21 @@
         $bookUrl = route('availability.index', ['tipe' => $roomType->slug]);
     @endphp
 
-    <div class="mx-auto max-w-7xl px-4 pb-28 pt-8 lg:px-6 lg:pb-16">
-        <a href="{{ route('rooms.index') }}" class="text-sm text-brand-700 hover:underline">
+    <div class="mx-auto max-w-7xl px-4 pb-28 pt-8 lg:px-6">
+        {{-- <a href="{{ route('rooms.index') }}" class="text-sm text-brand-700 hover:underline">
             &larr; {{ __('Kembali ke daftar kamar') }}
-        </a>
+        </a> --}}
 
         <div class="mt-4 grid gap-10 lg:grid-cols-3">
             {{-- Kolom kiri: judul, foto, deskripsi, fasilitas --}}
             <div class="lg:col-span-2">
-                <h1 data-reveal class="font-display text-4xl font-semibold text-gray-900 sm:text-5xl">{{ $roomType->name }}
+                <h1 data-reveal class="font-display text-4xl font-semibold text-gray-900 sm:text-5xl mb-3">
+                    {{ $roomType->name }}
                 </h1>
 
                 <div data-room-gallery class="mt-6">
                     @if ($images->isNotEmpty())
-                        <div class="overflow-hidden rounded-3xl bg-sand-100">
+                        <div class="overflow-hidden rounded-sm bg-sand-100">
                             <img data-gallery-main src="{{ $images->first()->url }}" alt="{{ $roomType->name }}"
                                 class="aspect-[16/10] w-full object-cover">
                         </div>
@@ -48,6 +49,9 @@
                     @endif
                 </div>
 
+                <x-button :href="route('rooms.index')" class="mt-6"
+                    variant="secondary">{{ __('Kembali ke daftar kamar') }}</x-button>
+
                 @if ($roomType->localized_description)
                     <section class="mt-10">
                         <h2 class="font-display text-2xl font-semibold text-gray-900">{{ __('Tentang kamar ini') }}</h2>
@@ -55,13 +59,14 @@
                     </section>
                 @endif
 
+                {{-- fasilitas --}}
                 @if ($roomType->amenities->isNotEmpty())
                     <section data-reveal class="mt-10">
                         <h2 class="font-display text-2xl font-semibold text-gray-900">{{ __('Fasilitas kamar') }}</h2>
                         <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                             @foreach ($roomType->amenities as $amenity)
-                                <li class="flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-sand-100">
-                                    <span class="rounded-lg bg-brand-100 p-2 text-brand-700">
+                                <li class="flex items-center gap-3 p-3">
+                                    <span class=" p-2 text-gray-900">
                                         <x-dynamic-component :component="'heroicon-o-' . $amenity->icon" class="h-5 w-5" />
                                     </span>
                                     <span class="text-sm font-medium text-gray-700">{{ $amenity->label }}</span>
@@ -74,7 +79,7 @@
 
             {{-- Kolom kanan: kartu booking (desktop) --}}
             <aside class="hidden lg:block">
-                <div class="sticky top-24 rounded-3xl border border-sand-100 bg-white p-6 shadow-sm">
+                <div class="sticky top-24 border border-brand-700 bg-sand-50 p-6 shadow-sm">
                     <h2 class="font-display text-2xl font-semibold text-gray-900">{{ $roomType->name }}</h2>
                     <p class="mt-3 text-gray-600">{{ __('Cek ketersediaan dan harga untuk kamar ini.') }}</p>
 
@@ -87,7 +92,7 @@
                         <x-heroicon-o-users class="h-4 w-4" /> {{ __('Maks.') }} {{ $roomType->capacity }} {{ __('tamu') }}
                     </p>
 
-                    <x-button :href="$bookUrl" data-booking-open class="mt-6 w-full uppercase tracking-wider">
+                    <x-button :href="$bookUrl" data-booking-open class="mt-6 uppercase tracking-wider" variant="cta">
                         {{ __('Pesan Sekarang') }}
                     </x-button>
                     <p class="mt-3 text-xs text-gray-500">
@@ -97,17 +102,20 @@
             </aside>
         </div>
 
-        @if ($others->isNotEmpty())
-            <section class="mt-16">
-                <h2 class="font-display text-2xl font-semibold text-gray-900">{{ __('Kamar lainnya') }}</h2>
+    </div>
+    @if ($others->isNotEmpty())
+        <section class="bg-brand-700 py-16">
+            <div class="mx-auto max-w-7xl px-4 lg:px-6">
+                <h2 data-reveal class="font-display text-2xl font-semibold text-white sm:text-3xl">{{ __('Kamar lainnya') }}
+                </h2>
                 <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($others as $type)
                         @include('rooms._card')
                     @endforeach
                 </div>
-            </section>
-        @endif
-    </div>
+            </div>
+        </section>
+    @endif
 
     {{-- Bar booking (mobile) --}}
     <div

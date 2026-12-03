@@ -140,5 +140,6 @@
     "Booking dibatalkan.": "Booking cancelled.",
     "Booking ini tidak dapat dibatalkan. Hubungi kami jika perlu bantuan.": "This booking cannot be cancelled. Please contact us if you need help.",
     "Pembayaran langsung lunas. Booking dibatalkan otomatis jika belum dibayar dalam :hours jam. Setelah dibayar, booking tidak dapat dibatalkan.": "Full payment is required. Unpaid bookings are cancelled automatically after :hours hours. Once paid, bookings cannot be cancelled.",
-    "Pembayaran langsung lunas. Setelah dibayar, booking tidak dapat dibatalkan.": "Full payment is required. Once paid, bookings cannot be cancelled."
+    "Pembayaran langsung lunas. Setelah dibayar, booking tidak dapat dibatalkan.": "Full payment is required. Once paid, bookings cannot be cancelled.",
+    "Selengkapnya" : "See More"
 }
