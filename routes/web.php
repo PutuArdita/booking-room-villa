@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\AmenityController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\BookingLookupController;
+use App\Http\Controllers\Admin\PendingCountController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('kamar', [PublicRoomController::class, 'index'])->name('rooms.index');
@@ -109,6 +110,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('fasilitas-kamar', [AmenityController::class, 'store'])->name('amenities.store');
         Route::put('fasilitas-kamar/{amenity}', [AmenityController::class, 'update'])->name('amenities.update');
         Route::delete('fasilitas-kamar/{amenity}', [AmenityController::class, 'destroy'])->name('amenities.destroy');
+
+        // lencana email
+        Route::get('notifikasi/jumlah', PendingCountController::class)->name('notifications.count');
     });
 });
 

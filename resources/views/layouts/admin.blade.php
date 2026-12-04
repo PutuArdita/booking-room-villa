@@ -17,6 +17,11 @@
                 <a href="{{ route('admin.gallery.index') }}" class="hover:underline">Galeri</a>
                 <a href="{{ route('admin.blocked-dates.index') }}" class="hover:underline">Blokir</a>
                 <a href="{{ route('admin.reservations.index') }}" class="hover:underline">Reservasi</a>
+                <a href="{{ route('admin.reservations.index', ['status' => 'perlu_verifikasi']) }}" data-pending-badge
+                    data-url="{{ route('admin.notifications.count') }}" title="Pembayaran menunggu verifikasi" @class([
+                        'rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white',
+                        'hidden' => $pendingVerification === 0,
+                    ])>{{ $pendingVerification }}</a>
                 <a href="{{ route('admin.room-types.index') }}" class="hover:underline">Tipe Kamar</a>
                 <a href="{{ route('admin.amenities.index') }}" class="hover:underline">Fasilitas Kamar</a>
                 <a href="{{ route('admin.rooms.index') }}" class="hover:underline">Kamar</a>
