@@ -79,7 +79,7 @@ return [
         [
             'icon' => 'sparkles',
             'image' => '',
-            'name' => ['id' => 'Layanan Kebersihan', 'en' => 'Housekeeping'],
+            'name' => ['id' => 'Kamar Tidur', 'en' => 'Bedroom'],
             'description' => [
                 'id' => 'Deskripsi singkat fasilitas. Ganti dengan teks asli.',
                 'en' => 'Short facility description. Replace with the real text.',
@@ -87,7 +87,7 @@ return [
         ],
         [
             'icon' => 'home-modern',
-            'image' => '',
+            'image' => 'images/facilities/chillarea.jpg',
             'name' => ['id' => 'Area Santai', 'en' => 'Lounge Area'],
             'description' => [
                 'id' => 'Deskripsi singkat fasilitas. Ganti dengan teks asli.',
@@ -97,7 +97,7 @@ return [
         [
             'icon' => 'key',
             'image' => '',
-            'name' => ['id' => 'Check-in Fleksibel', 'en' => 'Flexible Check-in'],
+            'name' => ['id' => 'Kamar Mandi', 'en' => 'Bath Room'],
             'description' => [
                 'id' => 'Deskripsi singkat fasilitas. Ganti dengan teks asli.',
                 'en' => 'Short facility description. Replace with the real text.',
@@ -106,7 +106,7 @@ return [
         [
             'icon' => 'tv',
             'image' => '',
-            'name' => ['id' => 'TV Layar Datar', 'en' => 'Flat-screen TV'],
+            'name' => ['id' => 'Parkir Luas', 'en' => 'Parking'],
             'description' => [
                 'id' => 'Deskripsi singkat fasilitas. Ganti dengan teks asli.',
                 'en' => 'Short facility description. Replace with the real text.',
