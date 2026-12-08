@@ -115,31 +115,6 @@ document.addEventListener('DOMContentLoaded', () => {
         initGallery();
         initBookingModal();
 
-        // Admin: lencana jumlah pembayaran menunggu verifikasi, diperbarui tiap 30 detik
-    const pendingBadge = document.querySelector('[data-pending-badge]');
-    if (pendingBadge) {
-        const baseTitle = document.title;
-
-        const render = (count) => {
-            pendingBadge.textContent = String(count);
-            pendingBadge.classList.toggle('hidden', count === 0);
-            document.title = count > 0 ? `(${count}) ${baseTitle}` : baseTitle;
-        };
-
-        render(Number(pendingBadge.textContent) || 0);
-
-        setInterval(async () => {
-            try {
-                const res = await fetch(pendingBadge.dataset.url, {
-                    headers: { Accept: 'application/json' },
-                    credentials: 'same-origin',
-                });
-                if (res.ok) render((await res.json()).pending);
-            } catch (e) {
-                // abaikan, coba lagi 30 detik berikutnya
-            }
-        }, 30000);
-    }
 });
 
     // Dropdown "Kamar": hover (mouse) / ketuk (layar sentuh dan menu mobile)

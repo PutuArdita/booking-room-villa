@@ -123,3 +123,24 @@ html {
 [data-dropdown-toggle][aria-expanded='true'] svg {
     transform: rotate(180deg);
 }
+
+
+/* Sidebar admin */
+.sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 9999px; }
+
+.sidebar-initial { display: none; }
+
+@media (min-width: 1024px) {
+    html.sidebar-collapsed .admin-sidebar { width: 5rem; }
+    html.sidebar-collapsed .admin-content { padding-left: 5rem; }
+    html.sidebar-collapsed .sidebar-label { display: none; }
+    html.sidebar-collapsed .sidebar-initial { display: inline; }
+    html.sidebar-collapsed .sidebar-link,
+    html.sidebar-collapsed .sidebar-brand { justify-content: center; }
+    html.sidebar-collapsed .collapse-icon { transform: rotate(180deg); }
+}

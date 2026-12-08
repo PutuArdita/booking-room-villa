@@ -1,0 +1,47 @@
+import Alpine from 'alpinejs';
+
+// Kerangka halaman admin: laci menu (mobile) dan jumlah pembayaran menunggu verifikasi
+Alpine.data('adminShell', (initialPending = 0, countUrl = '') => ({
+    sidebarOpen: false,
+    pending: Number(initialPending) || 0,
+    baseTitle: document.title,
+    collapsed: document.documentElement.classList.contains('sidebar-collapsed'),
+
+    toggleCollapse() {
+        this.collapsed = ! this.collapsed;
+        document.documentElement.classList.toggle('sidebar-collapsed', this.collapsed);
+        try {
+            localStorage.setItem('adminSidebarCollapsed', this.collapsed ? '1' : '0');
+        } catch (e) {
+            // abaikan
+        }
+    },
+
+    init() {
+        this.renderTitle();
+        this.$watch('pending', () => this.renderTitle());
+
+        if (countUrl) {
+            setInterval(() => this.refreshPending(), 30000);
+        }
+    },
+
+    renderTitle() {
+        document.title = this.pending > 0 ? `(${this.pending}) ${this.baseTitle}` : this.baseTitle;
+    },
+
+    async refreshPending() {
+        try {
+            const res = await fetch(countUrl, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+            if (res.ok) this.pending = Number((await res.json()).pending) || 0;
+        } catch (e) {
+            // abaikan, coba lagi 30 detik berikutnya
+        }
+    },
+}));
+
+window.Alpine = Alpine;
+Alpine.start();
