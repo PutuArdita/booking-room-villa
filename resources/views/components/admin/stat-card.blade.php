@@ -1,4 +1,4 @@
-@props(['label', 'value', 'icon' => 'chart-bar', 'hint' => null, 'href' => null, 'tone' => 'brand'])
+@props(['label', 'value', 'icon' => 'chart-bar', 'hint' => null, 'href' => null, 'tone' => 'brand', 'trend' => null])
 
 @php
     $tones = [
@@ -7,6 +7,7 @@
         'blue' => 'bg-sky-100 text-sky-700',
         'gray' => 'bg-gray-100 text-gray-600',
     ];
+    $hintColor = ['up' => 'text-green-600', 'down' => 'text-red-600'][$trend] ?? 'text-gray-500';
     $tag = $href ? 'a' : 'div';
 @endphp
 
@@ -19,7 +20,10 @@
         <span class="block text-sm text-gray-500">{{ $label }}</span>
         <span class="mt-0.5 block text-2xl font-semibold text-gray-900">{{ $value }}</span>
         @if ($hint)
-            <span class="mt-0.5 block text-xs text-gray-500">{{ $hint }}</span>
+            <span class="mt-0.5 block text-xs {{ $hintColor }}">
+                @if ($trend === 'up') &#9650; @elseif ($trend === 'down') &#9660; @endif
+                {{ $hint }}
+            </span>
         @endif
     </span>
 </{{ $tag }}>

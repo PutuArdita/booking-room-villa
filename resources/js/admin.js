@@ -45,3 +45,8 @@ Alpine.data('adminShell', (initialPending = 0, countUrl = '') => ({
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// Grafik hanya dimuat di halaman yang memilikinya (dasbor), halaman admin lain tidak mengunduhnya
+if (document.querySelector('canvas[data-chart]')) {
+    import('./admin-charts').then(({ initCharts }) => initCharts());
+}
