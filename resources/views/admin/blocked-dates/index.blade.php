@@ -3,46 +3,64 @@
 @section('title', 'Blokir Tanggal')
 
 @section('content')
-    <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-2xl font-bold">Blokir Tanggal</h1>
-        <a href="{{ route('admin.blocked-dates.create') }}"
-            class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Tambah</a>
-    </div>
+    <x-admin.page-header title="Blokir Tanggal"
+        subtitle="Kamar yang tidak dapat dipesan pada tanggal tertentu (perawatan, tamu langsung, dan sebagainya).">
+        <x-slot:actions>
+            <x-button :href="route('admin.blocked-dates.create')">
+                <x-heroicon-o-plus class="h-4 w-4" /> Tambah blokir
+            </x-button>
+        </x-slot:actions>
+    </x-admin.page-header>
 
-    <div class="overflow-x-auto rounded bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="p-3">Kamar</th>
-                    <th class="p-3">Tanggal</th>
-                    <th class="p-3">Alasan</th>
-                    <th class="p-3"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($blocks as $block)
-                    <tr class="border-t {{ $block->end_date->isPast() ? 'text-gray-400' : '' }}">
-                        <td class="p-3">{{ $block->room->roomType->name }} - {{ $block->room->name }}</td>
-                        <td class="p-3">{{ $block->start_date->format('d/m/Y') }} &rarr; {{ $block->end_date->format('d/m/Y') }}
-                        </td>
-                        <td class="p-3">{{ $block->reason ?: '-' }}</td>
-                        <td class="p-3">
-                            <form method="POST" action="{{ route('admin.blocked-dates.destroy', $block) }}"
-                                onsubmit="return confirm('Hapus blokir ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-red-600 hover:underline">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="p-3 text-center text-gray-500">Belum ada blokir.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    <x-admin.table>
+        <x-slot:head>
+            <th>Kamar</th>
+            <th>Tanggal</th>
+            <th>Alasan</th>
+            <th>Status</th>
+            <th><span class="sr-only">Aksi</span></th>
+        </x-slot:head>
 
-    <div class="mt-4">{{ $blocks->links() }}</div>
+        @forelse ($blocks as $block)
+            @php
+                $today = today();
+                [$stateLabel, $stateTone] = match (true) {
+                    $block->end_date->lt($today) => ['Selesai', 'gray'],
+                    $block->start_date->gt($today) => ['Mendatang', 'blue'],
+                    default => ['Berlangsung', 'orange'],
+                };
+            @endphp
+            <tr class="hover:bg-gray-50">
+                <td class="font-medium text-gray-900">{{ $block->room->roomType->name }} - {{ $block->room->name }}</td>
+                <td class="whitespace-nowrap">
+                    {{ $block->start_date->format('d/m/Y') }}
+                    <span class="text-gray-400">&rarr;</span>
+                    {{ $block->end_date->format('d/m/Y') }}
+                </td>
+                <td>{{ $block->reason ?: '-' }}</td>
+                <td><x-admin.badge :tone="$stateTone">{{ $stateLabel }}</x-admin.badge></td>
+                <td>
+                    <div class="flex justify-end">
+                        <form method="POST" action="{{ route('admin.blocked-dates.destroy', $block) }}"
+                            onsubmit="return confirm('Hapus blokir ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="font-medium text-red-600 hover:underline">Hapus</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="5">
+                    <x-admin.empty-state title="Belum ada blokir"
+                        text="Blokir tanggal untuk perawatan atau tamu yang memesan langsung." icon="no-symbol" />
+                </td>
+            </tr>
+        @endforelse
+
+        <x-slot:footer>
+            <x-admin.pagination :paginator="$blocks" />
+        </x-slot:footer>
+    </x-admin.table>
 @endsection

@@ -117,6 +117,26 @@ class Booking extends Model
 
         return self::statusText($this->status);
     }
+
+    public function getStatusToneAttribute(): string
+    {
+        // Menunggu pembayaran yang sudah lewat batas waktu tampil abu-abu ("Kedaluwarsa")
+        if (
+            $this->status === self::PENDING
+            && $this->expires_at?->isPast()
+            && $this->payments->where('status', Payment::PENDING)->isEmpty()
+        ) {
+            return 'gray';
+        }
+
+        return match ($this->status) {
+            self::PENDING => 'yellow',
+            self::CONFIRMED => 'green',
+            self::CHECKED_IN => 'blue',
+            self::REJECTED, self::CANCELLED => 'red',
+            default => 'gray',
+        };
+    }
     public function payments()
     {
         return $this->hasMany(Payment::class);

@@ -3,63 +3,69 @@
 @section('title', 'Kamar')
 
 @section('content')
-    <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-2xl font-bold">Kamar</h1>
-        <a href="{{ route('admin.rooms.create') }}"
-            class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Tambah</a>
-    </div>
+    <x-admin.page-header title="Kamar" subtitle="Unit kamar fisik di setiap tipe.">
+        <x-slot:actions>
+            <x-button :href="route('admin.rooms.create')">
+                <x-heroicon-o-plus class="h-4 w-4" /> Tambah kamar
+            </x-button>
+        </x-slot:actions>
+    </x-admin.page-header>
 
-    <form method="GET" class="mb-4 flex items-center gap-2 text-sm">
-        <select name="room_type_id" class="rounded border p-2" onchange="this.form.submit()">
-            <option value="">Semua tipe</option>
-            @foreach ($roomTypes as $type)
-                <option value="{{ $type->id }}" @selected(request('room_type_id') == $type->id)>
-                    {{ $type->name }}
-                </option>
-            @endforeach
-        </select>
-    </form>
+    <x-admin.filter-bar>
+        <x-admin.field label="Tipe kamar" class="w-full sm:w-64">
+            <select name="room_type_id" class="input" onchange="this.form.submit()">
+                <option value="">Semua tipe</option>
+                @foreach ($roomTypes as $type)
+                    <option value="{{ $type->id }}" @selected(request('room_type_id') == $type->id)>{{ $type->name }}</option>
+                @endforeach
+            </select>
+        </x-admin.field>
 
-    <div class="overflow-x-auto rounded bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="p-3">Nama / nomor</th>
-                    <th class="p-3">Tipe</th>
-                    <th class="p-3">Status</th>
-                    <th class="p-3"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($rooms as $room)
-                    <tr class="border-t">
-                        <td class="p-3">{{ $room->name }}</td>
-                        <td class="p-3">{{ $room->roomType->name }}</td>
-                        <td class="p-3">
-                            @if ($room->is_active)
-                                <span class="rounded bg-green-100 px-2 py-1 text-green-800">Aktif</span>
-                            @else
-                                <span class="rounded bg-gray-200 px-2 py-1 text-gray-700">Nonaktif</span>
-                            @endif
-                        </td>
-                        <td class="flex gap-3 p-3">
-                            <a href="{{ route('admin.rooms.edit', $room) }}" class="text-brand-600 hover:underline">Ubah</a>
-                            <form method="POST" action="{{ route('admin.rooms.destroy', $room) }}"
-                                onsubmit="return confirm('Hapus kamar ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-red-600 hover:underline">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="p-3 text-center text-gray-500">Belum ada kamar.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+        @if (request('room_type_id'))
+            <x-button :href="route('admin.rooms.index')" variant="secondary">Atur ulang</x-button>
+        @endif
+    </x-admin.filter-bar>
 
-    <div class="mt-4">{{ $rooms->links() }}</div>
+    <x-admin.table>
+        <x-slot:head>
+            <th>Nama / nomor</th>
+            <th>Tipe</th>
+            <th>Status</th>
+            <th><span class="sr-only">Aksi</span></th>
+        </x-slot:head>
+
+        @forelse ($rooms as $room)
+            <tr class="hover:bg-gray-50">
+                <td class="font-medium text-gray-900">{{ $room->name }}</td>
+                <td>{{ $room->roomType->name }}</td>
+                <td>
+                    <x-admin.badge :tone="$room->is_active ? 'green' : 'gray'">
+                        {{ $room->is_active ? 'Aktif' : 'Nonaktif' }}
+                    </x-admin.badge>
+                </td>
+                <td>
+                    <div class="flex justify-end gap-4">
+                        <a href="{{ route('admin.rooms.edit', $room) }}"
+                            class="font-medium text-brand-700 hover:underline">Ubah</a>
+                        <form method="POST" action="{{ route('admin.rooms.destroy', $room) }}"
+                            onsubmit="return confirm('Hapus kamar ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="font-medium text-red-600 hover:underline">Hapus</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="4">
+                    <x-admin.empty-state title="Tidak ada kamar" icon="key" :text="request('room_type_id') ? 'Belum ada kamar pada tipe ini.' : 'Tambahkan kamar pertama Anda.'" />
+                </td>
+            </tr>
+        @endforelse
+
+        <x-slot:footer>
+            <x-admin.pagination :paginator="$rooms" />
+        </x-slot:footer>
+    </x-admin.table>
 @endsection
