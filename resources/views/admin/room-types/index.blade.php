@@ -3,49 +3,53 @@
 @section('title', 'Tipe Kamar')
 
 @section('content')
-    <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-2xl font-bold">Tipe Kamar</h1>
-        <a href="{{ route('admin.room-types.create') }}"
-            class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Tambah</a>
-    </div>
+    <x-admin.page-header title="Tipe Kamar" subtitle="Jenis kamar yang ditawarkan kepada tamu.">
+        <x-slot:actions>
+            <x-button :href="route('admin.room-types.create')">
+                <x-heroicon-o-plus class="h-4 w-4" /> Tambah tipe
+            </x-button>
+        </x-slot:actions>
+    </x-admin.page-header>
 
-    <div class="overflow-x-auto rounded bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="p-3">Nama</th>
-                    <th class="p-3">Kapasitas</th>
-                    <th class="p-3">Harga/malam</th>
-                    <th class="p-3">Jumlah kamar</th>
-                    <th class="p-3"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($roomTypes as $type)
-                    <tr class="border-t">
-                        <td class="p-3">{{ $type->name }}</td>
-                        <td class="p-3">{{ $type->capacity }} tamu</td>
-                        <td class="p-3">Rp {{ number_format($type->base_price, 0, ',', '.') }}</td>
-                        <td class="p-3">{{ $type->rooms_count }}</td>
-                        <td class="flex gap-3 p-3">
-                            <a href="{{ route('admin.room-types.edit', $type) }}"
-                                class="text-brand-600 hover:underline">Ubah</a>
-                            <form method="POST" action="{{ route('admin.room-types.destroy', $type) }}"
-                                onsubmit="return confirm('Hapus tipe kamar ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-red-600 hover:underline">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="p-3 text-center text-gray-500">Belum ada tipe kamar.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    <x-admin.table>
+        <x-slot:head>
+            <th>Nama</th>
+            <th>Kapasitas</th>
+            <th>Harga / malam</th>
+            <th>Jumlah kamar</th>
+            <th><span class="sr-only">Aksi</span></th>
+        </x-slot:head>
 
-    <div class="mt-4">{{ $roomTypes->links() }}</div>
+        @forelse ($roomTypes as $type)
+            <tr class="hover:bg-gray-50">
+                <td class="font-medium text-gray-900">{{ $type->name }}</td>
+                <td>{{ $type->capacity }} tamu</td>
+                <td class="whitespace-nowrap">Rp {{ number_format($type->base_price, 0, ',', '.') }}</td>
+                <td>{{ $type->rooms_count }}</td>
+                <td>
+                    <div class="flex justify-end gap-4">
+                        <a href="{{ route('admin.room-types.edit', $type) }}"
+                            class="font-medium text-brand-700 hover:underline">Ubah</a>
+                        <form method="POST" action="{{ route('admin.room-types.destroy', $type) }}"
+                            onsubmit="return confirm('Hapus tipe kamar ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="font-medium text-red-600 hover:underline">Hapus</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="5">
+                    <x-admin.empty-state title="Belum ada tipe kamar" text="Tambahkan tipe kamar pertama Anda."
+                        icon="home-modern" />
+                </td>
+            </tr>
+        @endforelse
+
+        <x-slot:footer>
+            <x-admin.pagination :paginator="$roomTypes" />
+        </x-slot:footer>
+    </x-admin.table>
 @endsection
