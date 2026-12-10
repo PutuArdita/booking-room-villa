@@ -3,60 +3,48 @@
 @section('title', 'Akun Saya')
 
 @section('content')
-    <h1 class="mb-4 text-2xl font-bold">Akun Saya</h1>
+    <x-admin.page-header title="Akun Saya" subtitle="Kelola nama dan password Anda." />
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <form method="POST" action="{{ route('admin.account.profile') }}" class="space-y-4 rounded bg-white p-6 shadow">
-            @csrf
-            @method('PUT')
-            <h2 class="font-bold">Profil</h2>
+        <x-admin.card title="Profil">
+            <form method="POST" action="{{ route('admin.account.profile') }}" class="space-y-5">
+                @csrf
+                @method('PUT')
+                <x-admin.form-errors bag="profile" />
 
-            @if ($errors->profile->any())
-                <ul class="list-disc rounded bg-red-100 p-3 pl-6 text-sm text-red-800">
-                    @foreach ($errors->profile->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            @endif
+                <x-admin.input name="name" label="Nama" bag="profile" :value="auth()->user()->name" required
+                    maxlength="100" />
 
-            <div>
-                <label class="block text-sm">Nama</label>
-                <input type="text" name="name" value="{{ old('name', auth()->user()->name) }}" required
-                    class="input">
-            </div>
-            <p class="text-sm text-gray-500">Email: {{ auth()->user()->email }} &middot; Peran: {{ auth()->user()->role }}
-            </p>
+                <dl class="space-y-1 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="text-gray-500">Email</dt>
+                        <dd>{{ auth()->user()->email }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-gray-500">Peran</dt>
+                        <dd class="capitalize">{{ auth()->user()->role }}</dd>
+                    </div>
+                </dl>
 
-            <button class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Simpan</button>
-        </form>
+                <x-button>Simpan</x-button>
+            </form>
+        </x-admin.card>
 
-        <form method="POST" action="{{ route('admin.account.password') }}" class="space-y-4 rounded bg-white p-6 shadow">
-            @csrf
-            @method('PUT')
-            <h2 class="font-bold">Ganti password</h2>
+        <x-admin.card title="Ganti password">
+            <form method="POST" action="{{ route('admin.account.password') }}" class="space-y-5">
+                @csrf
+                @method('PUT')
+                <x-admin.form-errors bag="password" />
 
-            @if ($errors->password->any())
-                <ul class="list-disc rounded bg-red-100 p-3 pl-6 text-sm text-red-800">
-                    @foreach ($errors->password->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            @endif
+                <x-admin.input name="current_password" label="Password saat ini" type="password" bag="password"
+                    autocomplete="current-password" required />
+                <x-admin.input name="password" label="Password baru" type="password" bag="password"
+                    autocomplete="new-password" hint="Minimal 8 karakter." required />
+                <x-admin.input name="password_confirmation" label="Ulangi password baru" type="password" bag="password"
+                    autocomplete="new-password" required />
 
-            <div>
-                <label class="block text-sm">Password saat ini</label>
-                <input type="password" name="current_password" required class="input">
-            </div>
-            <div>
-                <label class="block text-sm">Password baru (minimal 8 karakter)</label>
-                <input type="password" name="password" required class="input">
-            </div>
-            <div>
-                <label class="block text-sm">Ulangi password baru</label>
-                <input type="password" name="password_confirmation" required class="input">
-            </div>
-
-            <button class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Ganti Password</button>
-        </form>
+                <x-button>Ganti password</x-button>
+            </form>
+        </x-admin.card>
     </div>
 @endsection
