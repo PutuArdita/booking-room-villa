@@ -43,6 +43,26 @@ Alpine.data('adminShell', (initialPending = 0, countUrl = '') => ({
     },
 }));
 
+// Toast: pesan singkat yang hilang sendiri
+Alpine.data('toasts', (initial = []) => ({
+    items: [],
+
+    init() {
+        initial.forEach((t) => this.push(t.type, t.message));
+        window.addEventListener('toast', (e) => this.push(e.detail.type, e.detail.message));
+    },
+
+    push(type, message) {
+        const id = Date.now() + Math.random();
+        this.items.push({ id, type, message });
+        setTimeout(() => this.remove(id), type === 'error' ? 8000 : 4500);
+    },
+
+    remove(id) {
+        this.items = this.items.filter((t) => t.id !== id);
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
 

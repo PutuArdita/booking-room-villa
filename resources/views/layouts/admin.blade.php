@@ -20,6 +20,30 @@
     x-data="adminShell(@js($pendingVerification ?? 0), @js(route('admin.notifications.count')))"
     :class="{ 'overflow-hidden': sidebarOpen }" @keydown.escape.window="sidebarOpen = false">
 
+    @php
+        $flash = collect([['success', session('success')], ['error', session('error')]])
+            ->filter(fn($f) => filled($f[1]))
+            ->map(fn($f) => ['type' => $f[0], 'message' => $f[1]])
+            ->values()
+            ->all();
+    @endphp
+
+    <div x-data="toasts(@js($flash))" aria-live="polite"
+        class="pointer-events-none fixed inset-x-0 top-20 z-[60] flex flex-col items-end gap-2 px-4 sm:left-auto sm:right-4 sm:w-96 sm:px-0">
+        <template x-for="toast in items" :key="toast.id">
+            <div class="toast-in pointer-events-auto flex w-full items-start gap-3 rounded-xl bg-white p-4 shadow-lg ring-1 ring-black/5"
+                :role="toast.type === 'error' ? 'alert' : 'status'">
+                <x-heroicon-o-x-circle x-show="toast.type === 'error'" class="h-6 w-6 shrink-0 text-red-600" />
+                <x-heroicon-o-check-circle x-show="toast.type !== 'error'" class="h-6 w-6 shrink-0 text-green-600" />
+                <p class="flex-1 pt-0.5 text-sm text-gray-800" x-text="toast.message"></p>
+                <button type="button" class="rounded p-0.5 text-gray-400 hover:text-gray-600" @click="remove(toast.id)"
+                    aria-label="Tutup pesan">
+                    <x-heroicon-o-x-mark class="h-5 w-5" />
+                </button>
+            </div>
+        </template>
+    </div>
+
     @php($isOwner = auth()->user()->role === 'owner')
 
     {{-- Latar gelap saat laci menu terbuka (mobile) --}}
@@ -186,16 +210,6 @@
 
         <main class="px-4 py-6 lg:px-8">
             <div class="mx-auto max-w-7xl">
-                @if (session('success') || session('error'))
-                    <div class="mb-4 space-y-2">
-                        @if (session('success'))
-                            <x-alert type="success">{{ session('success') }}</x-alert>
-                        @endif
-                        @if (session('error'))
-                            <x-alert type="error">{{ session('error') }}</x-alert>
-                        @endif
-                    </div>
-                @endif
 
                 @yield('content')
             </div>

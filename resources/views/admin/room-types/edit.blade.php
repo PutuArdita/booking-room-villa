@@ -3,47 +3,50 @@
 @section('title', 'Ubah Tipe Kamar')
 
 @section('content')
-    <h1 class="mb-4 text-2xl font-bold">Ubah Tipe Kamar</h1>
-    <form method="POST" action="{{ route('admin.room-types.update', $roomType) }}"
-        class="max-w-xl rounded bg-white p-6 shadow">
-        @csrf
-        @method('PUT')
-        @include('admin.room-types._form')
-    </form>
-    <div class="mt-6 max-w-xl rounded bg-white p-6 shadow">
-        <h2 class="mb-4 text-lg font-bold">Foto</h2>
+    <x-admin.page-header title="Ubah Tipe Kamar" :subtitle="$roomType->name">
+        <x-slot:actions>
+            <x-button :href="route('admin.room-types.index')" variant="secondary">Kembali</x-button>
+        </x-slot:actions>
+    </x-admin.page-header>
 
-        @if ($errors->photos->any())
-            <ul class="mb-4 list-disc rounded bg-red-100 p-3 pl-6 text-sm text-red-800">
-                @foreach ($errors->photos->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        @endif
+    <x-admin.card class="max-w-3xl">
+        <form method="POST" action="{{ route('admin.room-types.update', $roomType) }}">
+            @csrf
+            @method('PUT')
+            @include('admin.room-types._form')
+        </form>
+    </x-admin.card>
+
+    <x-admin.card title="Foto kamar" class="mt-6 max-w-3xl">
+        <x-admin.form-errors bag="photos" list />
 
         <form method="POST" action="{{ route('admin.room-types.images.store', $roomType) }}" enctype="multipart/form-data"
-            class="mb-4 space-y-2">
+            class="space-y-3">
             @csrf
-            <input type="file" name="photos[]" multiple required accept="image/jpeg,image/png,image/webp"
-                class="block w-full text-sm">
-            <p class="text-xs text-gray-500">Maksimal 10 file per unggahan, 2 MB per foto (jpg, png, webp).</p>
-            <button class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Unggah</button>
+            <x-admin.file-input name="photos[]" label="Tambah foto"
+                hint="Maksimal 10 file per unggahan, 2 MB per foto (jpg, png, webp)." multiple required
+                accept="image/jpeg,image/png,image/webp" />
+            <x-button>Unggah</x-button>
         </form>
 
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
             @forelse ($roomType->images as $image)
-                <div class="space-y-1">
-                    <img src="{{ $image->url }}" alt="Foto {{ $roomType->name }}" class="h-28 w-full rounded object-cover">
-                    <form method="POST" action="{{ route('admin.room-images.destroy', $image) }}"
+                <div class="relative overflow-hidden rounded-lg ring-1 ring-gray-200">
+                    <img src="{{ $image->url }}" alt="Foto {{ $roomType->name }}" loading="lazy"
+                        class="aspect-[4/3] w-full object-cover">
+                    <form method="POST" action="{{ route('admin.room-images.destroy', $image) }}" class="absolute right-2 top-2"
                         onsubmit="return confirm('Hapus foto ini?')">
                         @csrf
                         @method('DELETE')
-                        <button class="text-sm text-red-600 hover:underline">Hapus</button>
+                        <button aria-label="Hapus foto"
+                            class="rounded-full bg-white/90 p-1.5 text-red-600 shadow hover:bg-white">
+                            <x-heroicon-o-trash class="h-4 w-4" />
+                        </button>
                     </form>
                 </div>
             @empty
                 <p class="col-span-full text-sm text-gray-500">Belum ada foto.</p>
             @endforelse
         </div>
-    </div>
+    </x-admin.card>
 @endsection

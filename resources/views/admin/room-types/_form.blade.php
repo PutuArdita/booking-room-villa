@@ -1,67 +1,41 @@
-@if ($errors->any())
-    <ul class="mb-4 list-disc rounded bg-red-100 p-3 pl-6 text-sm text-red-800">
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-@endif
+<x-admin.form-errors />
 
-<div class="space-y-4">
-    <div>
-        <label class="block text-sm">Nama</label>
-        <input type="text" name="name" value="{{ old('name', $roomType->name ?? '') }}" required class="input">
+<div class="space-y-5">
+    <x-admin.input name="name" label="Nama" :value="$roomType->name ?? ''" required maxlength="100" />
+
+    <x-admin.input name="slug" label="Slug" :value="$roomType->slug ?? ''"
+                   hint="Dipakai di alamat halaman. Kosongkan untuk dibuat otomatis dari nama." />
+
+    <div class="grid gap-5 sm:grid-cols-2">
+        <x-admin.input name="capacity" label="Kapasitas (tamu)" type="number" min="1" max="50"
+                       :value="$roomType->capacity ?? ''" required />
+        <x-admin.input name="base_price" label="Harga dasar per malam (Rp)" type="number" min="0"
+                       :value="$roomType->base_price ?? ''" required />
     </div>
 
-    <div>
-        <label class="block text-sm">Slug (kosongkan untuk otomatis)</label>
-        <input type="text" name="slug" value="{{ old('slug', $roomType->slug ?? '') }}" class="input">
-    </div>
+    <x-admin.textarea name="description" label="Deskripsi (Indonesia)" rows="4" :value="$roomType->description ?? ''" />
+    <x-admin.textarea name="description_en" label="Deskripsi (English)" rows="4" :value="$roomType->description_en ?? ''" />
 
-    <div class="grid grid-cols-2 gap-4">
-        <div>
-            <label class="block text-sm">Kapasitas (tamu)</label>
-            <input type="number" name="capacity" min="1" value="{{ old('capacity', $roomType->capacity ?? '') }}"
-                required class="input">
-
-        </div>
-        <div>
-            <label class="block text-sm">Harga dasar per malam (Rp)</label>
-            <input type="number" name="base_price" min="0" value="{{ old('base_price', $roomType->base_price ?? '') }}"
-                required class="input">
-
-        </div>
-    </div>
-
-    <div>
-        <label class="block text-sm">Deskripsi (Indonesia)</label>
-        <textarea name="description" rows="3"
-            class="input">{{ old('description', $roomType->description ?? '') }}</textarea>
-    </div>
-
-    <div>
-        <label class="block text-sm">Deskripsi (
-            English)</label>
-        <textarea name="description_en" rows="3"
-            class="input">{{ old('description_en', $roomType->description_en ?? '') }}</textarea>
-    </div>
-
-    <div>
-        <label class="block text-sm font-medium">Fasilitas kamar</label>
+    <fieldset>
+        <legend class="text-sm font-medium text-gray-700">Fasilitas kamar</legend>
         @php($selected = old('amenities', isset($roomType) ? $roomType->amenities->pluck('id')->all() : []))
-        <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($amenities as $amenity)
-                <label class="flex items-center gap-2 rounded border p-2 text-sm">
-                    <input type="checkbox" name="amenities[]" value="{{ $amenity->id }}" @checked(in_array($amenity->id, $selected))>
+                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-2.5 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                    <input type="checkbox" name="amenities[]" value="{{ $amenity->id }}"
+                           @checked(in_array($amenity->id, $selected))
+                           class="rounded border-gray-300 text-brand-600 focus:ring-brand-500">
                     <x-dynamic-component :component="'heroicon-o-' . $amenity->icon" class="h-4 w-4 text-gray-500" />
                     {{ $amenity->name }}
                 </label>
             @endforeach
         </div>
-        <a href="{{ route('admin.amenities.index') }}"
-            class="mt-1 inline-block text-xs text-brand-700 hover:underline">Kelola daftar fasilitas</a>
-    </div>
-    <div class="flex gap-3">
-        <button class="rounded bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">Simpan</button>
-        <a href="{{ route('admin.room-types.index') }}" class="px-4 py-2 text-gray-600 hover:underline">Batal</a>
-    </div>
+        @if (Route::has('admin.amenities.index'))
+            <a href="{{ route('admin.amenities.index') }}" class="mt-2 inline-block text-xs text-brand-700 hover:underline">
+                Kelola daftar fasilitas
+            </a>
+        @endif
+    </fieldset>
+
+    <x-admin.form-actions :cancel="route('admin.room-types.index')" />
 </div>
