@@ -54,6 +54,8 @@ class BookingController extends Controller
         $nights = (int) $checkIn->diffInDays($checkOut);
         $total = $type->base_price * $nights;
 
+        $type->load('images');
+
         return view('booking.create', compact('type', 'rooms', 'selectedId', 'data', 'nights', 'total'));
     }
 
@@ -65,14 +67,14 @@ class BookingController extends Controller
         EnsureBookingAccess::grant($booking->code);
 
         return redirect()
-            ->route('booking.show', $booking->code)
+            ->route('booking.pay', $booking->code)
             ->with('success', __('Booking dibuat. Selesaikan pembayaran sebelum batas waktu.'));
     }
 
     public function show(string $code)
     {
         // $booking = Booking::with('rooms.roomType')->where('code', $code)->firstOrFail();
-        $booking = Booking::with('rooms.roomType', 'payments')->where('code', $code)->firstOrFail();
+        $booking = Booking::with('rooms.roomType.images', 'payments')->where('code', $code)->firstOrFail();
 
         return view('booking.show', compact('booking'));
     }

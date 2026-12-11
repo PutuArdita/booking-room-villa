@@ -13,7 +13,7 @@ class PaymentController extends Controller
 {
     public function show(string $code)
     {
-        $booking = Booking::with('payments')->where('code', $code)->firstOrFail();
+        $booking = Booking::with('payments', 'rooms.roomType.images')->where('code', $code)->firstOrFail();
 
         return view('booking.pay', compact('booking'));
     }
