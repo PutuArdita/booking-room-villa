@@ -1,5 +1,6 @@
 import { initGallery } from './gallery';
 import { initBookingModal } from './booking-modal';
+import { initBookingPages } from './booking-pages';
 
 document.addEventListener('DOMContentLoaded', () => {
     const header = document.getElementById('site-header');
@@ -114,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
         initGallery();
         initBookingModal();
+        initBookingPages();
 
 });
 
